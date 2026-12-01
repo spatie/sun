@@ -32,7 +32,7 @@ class Sun
         $onDay = $onDay ?? Carbon::now();
 
         $sunriseTimestamp = date_sun_info(
-            (int)$onDay->timestamp,
+            $this->timestampForDay($onDay),
             $this->lat,
             $this->lng
         )['sunrise'];
@@ -45,7 +45,7 @@ class Sun
         $onDay = $onDay ?? Carbon::now();
 
         $sunTimestamp = date_sun_info(
-            (int)$onDay->timestamp,
+            $this->timestampForDay($onDay),
             $this->lat,
             $this->lng
         )['transit'];
@@ -58,11 +58,20 @@ class Sun
         $onDay = $onDay ?? Carbon::now();
 
         $sunsetTimestamp = date_sun_info(
-            (int)$onDay->timestamp,
+            $this->timestampForDay($onDay),
             $this->lat,
             $this->lng
         )['sunset'];
 
         return Carbon::createFromTimestamp($sunsetTimestamp);
+    }
+
+    /**
+     * date_sun_info() reads the day from the timestamp in the default timezone,
+     * so pass noon of the calendar day of $onDay in that timezone.
+     */
+    protected function timestampForDay(Carbon $onDay): int
+    {
+        return (int) Carbon::create($onDay->year, $onDay->month, $onDay->day, 12, 0, 0, date_default_timezone_get())->timestamp;
     }
 }
